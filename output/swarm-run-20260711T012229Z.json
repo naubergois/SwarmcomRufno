@@ -1,0 +1,101 @@
+{
+  "status": "done",
+  "topic": "Uso do OpenClaw com Swarm",
+  "language": "pt-BR",
+  "errors": [],
+  "agents": [
+    "queen",
+    "researcher",
+    "architect",
+    "writer_intro",
+    "writer_gateway",
+    "writer_multiagent",
+    "writer_swarm",
+    "writer_memory",
+    "writer_security",
+    "editor"
+  ],
+  "outline": {
+    "title": "OpenClaw & Swarms: Construindo Exércitos de Agentes Self-Hosted",
+    "subtitle": "Do gateway multi-canal à orquestração inteligente com Ruflo e LangGraph",
+    "audience": "Desenvolvedores full-stack, arquitetos de IA e entusiastas de automação que querem construir sistemas multi-agente reais, seguros e escaláveis — sem depender de plataformas fechadas.",
+    "chapters": [
+      {
+        "number": 1,
+        "title": "O que é o OpenClaw e por que importa",
+        "agent": "writer_intro",
+        "brief": "Apresente o OpenClaw como um gateway self-hosted que conecta canais de chat (WhatsApp, Telegram, Discord, Slack, Signal, iMessage, Matrix, Teams) a agentes de IA. Diferencie de soluções hospedadas (ChatGPT, Claude.ai): controle total dos dados, latência, customização. Mostre o ecossistema: Gateway (processo central), Control UI (http://127.0.0.1:18789/), nodes workers, canais como contas. Instalação mínima: `npm install -g openclaw@latest && openclaw onboard --install-daemon`. Requisito: Node 24 (ou 22.19+ LTS). Termine com um exemplo funcional: 'Ao final deste capítulo, você terá seu primeiro bot rodando localmente.'",
+        "target_words": 1200
+      },
+      {
+        "number": 2,
+        "title": "Gateway, canais e o fluxo de uma mensagem",
+        "agent": "writer_gateway",
+        "brief": "Explique o Gateway como fonte da verdade para sessões, roteamento e canais. Detalhe o onboarding (`openclaw onboard`), o dashboard local, e como adicionar canais (Telegram com BotFather, Discord com developer portal, WhatsApp Business API, Slack app). Trace o caminho completo de uma mensagem: usuário envia → canal recebe → gateway roteia → binding resolve → agente processa → resposta volta. Mostre `openclaw logs --tail 50` para depuração. Inclua exemplo de configuração mínima de canal no `openclaw.json`. Checklist: verificar se o gateway está rodando, testar bindings, monitorar logs.",
+        "target_words": 1200
+      },
+      {
+        "number": 3,
+        "title": "Multi-agent routing: personas, workspaces e bindings",
+        "agent": "writer_multiagent",
+        "brief": "Aprofunde os conceitos de agentId (cérebro: modelo + instruções), accountId (conta de canal, ex: bot Discord), e binding (regra de roteamento inbound). Mostre como bindings determinísticos conectam canais a agentes específicos — o binding mais específico vence. Exemplos práticos: um bot no Discord que age como moderador em um canal e suporte em outro; split de DMs no Telegram entre 'chat rápido' (gpt-4o-mini) e 'deep work' (claude-3-opus). Explique workspaces (SOUL.md, AGENTS.md) como forma de organizar configurações. Comandos: `openclaw agents list --bindings`, `openclaw agents bind`. Destaque: skills por agente substituem (não fazem merge com) defaults.",
+        "target_words": 1500
+      },
+      {
+        "number": 4,
+        "title": "Swarm: Ruflo, LangGraph e coordenação de times de agentes",
+        "agent": "writer_swarm",
+        "brief": "Compare a abordagem multi-agent do OpenClaw (agentes isolados com bindings fixos) com swarms orquestrados (Ruflo, LangGraph). Explique topologias: hierarchical (queen/workers), mesh (comunicação livre), adaptive (dinâmica). Foco em hierarchical: queen coordena, workers executam. Quando usar cada uma? Swarm para tarefas complexas (escrita, pesquisa multi-fonte), OpenClaw puro para atendimento direto. Mostre como combiná-los: OpenClaw como gateway, Ruflo como orquestrador interno. Exemplo: agente OpenClaw recebe pergunta complexa → invoca swarm Ruflo → swarm retorna → agente responde. Comando: `npx ruflo@latest swarm init --config swarm-config.yaml`. Inclua exemplo de config YAML com 3 workers.",
+        "target_words": 1500
+      },
+      {
+        "number": 5,
+        "title": "Memória, sessões, skills e MCP",
+        "agent": "writer_memory",
+        "brief": "Sessões são por agente no OpenClaw — cada agente tem seu próprio histórico. Memory Wiki por vault (QMD) para conhecimento persistente. Skills: baseline em `agents.defaults.skills`, mas lista por agente substitui. MCP (Model Context Protocol): como expor ferramentas externas (database, filesystem, APIs) via protocolo padronizado. No swarm, memória vetorial (Ruflo nativo) permite compartilhar contexto entre workers sem misturar personas. Exemplo: researcher busca info, writer usa o mesmo contexto para redigir. Comando: `npx ruflo@latest mcp start`. Dica: embedding model text-embedding-3-small para memória vetorial.",
+        "target_words": 1200
+      },
+      {
+        "number": 6,
+        "title": "Segurança, sandbox e isolamento",
+        "agent": "writer_security",
+        "brief": "A segurança é crítica em sistemas multi-agente. Comece com o princípio de menor privilégio: agent-to-agent messaging OFF por padrão, habilite apenas com allowlist explícita. Sandbox por agente: isola workspace, sessão e histórico. Tool allow/deny lists: defina por agente (ex: agente familiar sem code_exec, agente de coding com sandbox). Mention gating: apenas usuários mencionados podem interagir. Tokens de gateway: proteja o endpoint. Docker isolation: rode o gateway em container separado. Boas práticas: rotação de chaves (API keys em env vars, não no config), rate limiting por canal/agente, logs centralizados (`openclaw logs --tail 100`). Checklist de segurança no final.",
+        "target_words": 1200
+      },
+      {
+        "number": 7,
+        "title": "Receitas práticas: do zero ao swarm de produção",
+        "agent": "writer_swarm",
+        "brief": "Passo a passo completo. 1) Instalar OpenClaw e configurar gateway. 2) Criar 3 agentes: chat-rapido (whatsapp), deep-work (telegram), support-bot (discord). 3) Configurar bindings para cada canal. 4) Inicializar swarm Ruflo com topologia hierarchical: queen (gpt-4o), researcher (haiku), writer (mini), editor (sonnet). 5) Conectar OpenClaw → Ruflo via API interna (POST /swarm/execute). 6) Testar fluxo: mensagem WhatsApp → agente → swarm → resposta. 7) Operação: `openclaw logs --tail 50` para monitorar, health check, restart seguro. Inclua Dockerfile para isolamento. Checklist de implantação no final.",
+        "target_words": 1400
+      },
+      {
+        "number": 8,
+        "title": "Estudos de caso e anti-padrões",
+        "agent": "writer_intro",
+        "brief": "Casos reais de uso: (1) Assistente familiar: um agente WhatsApp com sandbox, tools restritas (sem code execution), apenas conversação e lembretes. (2) Coding agent no Discord: agente com code_interpreter, sandbox, acesso a repositório Git, apenas em canal específico. (3) Deep-work no Telegram: agente com pesquisa web, análise e escrita, invoca swarm para tarefas complexas. (4) Swarm de documentação: queen coordena researcher, technical writer, editor e formatting agent para produzir documentação técnica. Anti-padrões: misturar sessões de usuários diferentes no mesmo agente, dar tools amplas (filesystem, shell) em grupos públicos, rodar sem allowlist, ignorar isolamento Docker, permitir agent-to-agent sem controle. Lições aprendidas de cada caso.",
+        "target_words": 1200
+      }
+    ],
+    "style_notes": [
+      "Tom direto e prático, com exemplos executáveis desde o primeiro capítulo.",
+      "Cada capítulo deve terminar com um 'Checklist do Arquiteto' resumindo ações concretas.",
+      "Use analogias do mundo real (ex: 'bindings são como centrais telefônicas') para conceitos abstratos.",
+      "Evite jargão desnecessário; quando usar, explique na primeira ocorrência.",
+      "Inclua snippets de código e comandos CLI que o leitor possa copiar e colar.",
+      "Mantenha consistência: OpenClaw (sempre com 'C' maiúsculo), Ruflo, LangGraph."
+    ]
+  },
+  "chapter_word_counts": {
+    "1": 1101,
+    "2": 1138,
+    "3": 1277,
+    "4": 1444,
+    "5": 1366,
+    "6": 1200,
+    "7": 1426,
+    "8": 1402
+  },
+  "book_path": "/output/livro-openclaw-swarm.md",
+  "generated_at": "20260711T012229Z"
+}

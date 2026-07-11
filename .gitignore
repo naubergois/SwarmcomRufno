@@ -1,0 +1,15 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+.venv/
+venv/
+book_swarm/.venv/
+node_modules/
+.claude-flow/
+.claude/
+*.log
+.DS_Store
+ruflo-data/
+output/swarm-run.log
+output/.gitkeep

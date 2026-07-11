@@ -1,0 +1,64 @@
+services:
+  ruflo:
+    build:
+      context: ./ruflo
+      dockerfile: Dockerfile
+    container_name: ruflo-swarm
+    restart: unless-stopped
+    ports:
+      - "${RUFLO_MCP_PORT:-3920}:3920"
+    volumes:
+      - ./output:/app/workspace/output
+      - ./knowledge:/app/workspace/knowledge:ro
+      - ruflo-data:/data
+      - ruflo-home:/app/.claude-flow
+    env_file:
+      - .env
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - OPENAI_API_KEY=${DEEPSEEK_API_KEY}
+      - OPENAI_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+    healthcheck:
+      test: ["CMD", "ruflo", "--version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - swarmnet
+
+  book-swarm:
+    build:
+      context: ./book_swarm
+      dockerfile: Dockerfile
+    container_name: openclaw-book-swarm
+    depends_on:
+      ruflo:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL:-deepseek-chat}
+      - BOOK_LANGUAGE=${BOOK_LANGUAGE:-pt-BR}
+      - OUTPUT_DIR=/output
+      - KNOWLEDGE_DIR=/knowledge
+      - RUFLO_HOST=ruflo
+      - RUFLO_MCP_PORT=3920
+    volumes:
+      - ./output:/output
+      - ./knowledge:/knowledge:ro
+      - ./book_swarm/src:/app/src:ro
+    networks:
+      - swarmnet
+    profiles:
+      - write
+
+networks:
+  swarmnet:
+    driver: bridge
+
+volumes:
+  ruflo-data:
+  ruflo-home:
